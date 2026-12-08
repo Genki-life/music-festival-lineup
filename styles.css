@@ -1,0 +1,716 @@
+/* ==========================================================================
+   Music Festival Lineup — Mobile Web UI
+   ========================================================================== */
+
+:root {
+  --bg-page: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --text-primary: #141518;
+  --text-secondary: #7C818C;
+  --text-muted: #A4A9B4;
+  --accent-orange: #EC6827;
+  --accent-orange-soft: rgba(236, 104, 39, 0.14);
+  --dark-pill: #16171B;
+  --arc-color: #DCDFE6;
+  --shadow-card: 0 14px 34px -8px rgba(18, 22, 33, 0.08), 0 2px 8px rgba(18, 22, 33, 0.03);
+  --shadow-btn: 0 4px 14px rgba(18, 22, 33, 0.06);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-sans);
+  background: #ECEEF2;
+  color: var(--text-primary);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Desktop presentation stage */
+.desktop-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  background: radial-gradient(circle at 50% 25%, #F4F5F8 0%, #E5E8EE 100%);
+}
+
+.phone-frame {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  max-height: calc(100dvh - 56px);
+  max-width: calc(100vw - 24px);
+  background: var(--bg-page);
+  border-radius: 44px;
+  box-shadow:
+    0 32px 80px -20px rgba(18, 22, 33, 0.18),
+    0 8px 24px -8px rgba(18, 22, 33, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.75) inset;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.desktop-hint {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #7A808D;
+  letter-spacing: 0.01em;
+}
+
+/* Full-bleed on actual mobile viewports */
+@media (max-width: 480px) {
+  .desktop-stage {
+    padding: 0;
+    gap: 0;
+    background: var(--bg-page);
+  }
+
+  .phone-frame {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .desktop-hint {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Header & Day Tabs
+   ========================================================================== */
+
+.app-header {
+  position: relative;
+  z-index: 20;
+  padding: 28px 24px 8px;
+  background: linear-gradient(180deg, var(--bg-page) 78%, rgba(246, 247, 249, 0) 100%);
+  flex-shrink: 0;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.page-title {
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* Day selector pills */
+.day-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.day-tabs.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.day-pill-indicator {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--dark-pill);
+  z-index: 0;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width;
+}
+
+.day-tab {
+  position: relative;
+  z-index: 1;
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #555A65;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.day-tab.active {
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Views Container
+   ========================================================================== */
+
+.views-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Curved Wheel Lineup
+   ========================================================================== */
+
+.wheel-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+
+.wheel-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.wheel-arc-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wheel-items-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Each radial item is positioned with its origin right on the arc dot */
+.wheel-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Dot right on the curved arc */
+.wheel-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #B8BCC6;
+  will-change: transform, background-color, box-shadow;
+  pointer-events: none;
+}
+
+/* Container extending radially to the right of the arc dot */
+.wheel-row {
+  position: absolute;
+  left: 16px;
+  top: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  height: 86px;
+  width: 324px;
+}
+
+/* Expanding white pill card behind active item */
+.wheel-card-bg {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  right: 0;
+  bottom: 6px;
+  background: var(--bg-surface);
+  border-radius: 999px;
+  box-shadow: var(--shadow-card);
+  opacity: 0;
+  transform: scaleX(0.86) translateX(-10px);
+  transform-origin: left center;
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+
+/* Circular artist photo */
+.wheel-avatar-wrap {
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #DDE0E6;
+  box-shadow: 0 6px 18px rgba(18, 22, 33, 0.12);
+  will-change: transform;
+}
+
+.wheel-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  will-change: filter, transform;
+}
+
+/* Text block (artist name + time/stage) */
+.wheel-meta {
+  position: relative;
+  z-index: 2;
+  margin-left: 16px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+
+.wheel-artist {
+  font-size: 17.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wheel-sub {
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bell notification toggle button inside active pill */
+.wheel-bell-btn {
+  position: relative;
+  z-index: 3;
+  width: 42px;
+  height: 42px;
+  margin-right: 15px;
+  border-radius: 50%;
+  border: none;
+  background: var(--dark-pill);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.7);
+  will-change: opacity, transform, background-color;
+  transition: background-color 0.25s ease;
+}
+
+.wheel-bell-btn.reminded {
+  background: var(--accent-orange);
+}
+
+.wheel-bell-btn:active {
+  transform: scale(0.9) !important;
+}
+
+@keyframes bellShake {
+  0% { transform: rotate(0deg); }
+  20% { transform: rotate(-16deg); }
+  45% { transform: rotate(14deg); }
+  70% { transform: rotate(-8deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.wheel-bell-btn.ringing svg {
+  animation: bellShake 0.45s ease;
+}
+
+/* Soft vertical fade overlays at top & bottom of wheel */
+.wheel-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.wheel-fade-top {
+  top: 0;
+  height: 76px;
+  background: linear-gradient(180deg, var(--bg-page) 8%, rgba(246, 247, 249, 0.72) 48%, rgba(246, 247, 249, 0) 100%);
+}
+
+.wheel-fade-bottom {
+  bottom: 0;
+  height: 82px;
+  background: linear-gradient(0deg, var(--bg-page) 12%, rgba(246, 247, 249, 0.76) 52%, rgba(246, 247, 249, 0) 100%);
+}
+
+/* Day switch subtle transition */
+.wheel-items-layer.switching {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.wheel-items-layer.switched {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================================
+   Map View (Secondary Tab)
+   ========================================================================== */
+
+.map-content {
+  height: 100%;
+  padding: 16px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.map-canvas {
+  position: relative;
+  flex: 1;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 30% 35%, rgba(236, 104, 39, 0.09), transparent 46%),
+    radial-gradient(circle at 75% 70%, rgba(22, 23, 27, 0.05), transparent 50%),
+    #FFFFFF;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  border: 1px solid rgba(18, 22, 33, 0.04);
+}
+
+.map-zone {
+  position: absolute;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--bg-page);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(18, 22, 33, 0.06);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.map-zone:active {
+  transform: scale(0.96);
+}
+
+.zone-dome { top: 22%; left: 14%; }
+.zone-main { top: 44%; right: 12%; }
+.zone-courtyard { top: 12%; right: 14%; }
+.zone-basement { bottom: 18%; left: 20%; }
+
+.zone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8B909A;
+  margin-bottom: 4px;
+}
+
+.zone-dot.live {
+  background: var(--accent-orange);
+  box-shadow: 0 0 0 5px var(--accent-orange-soft);
+}
+
+.zone-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.zone-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.map-caption {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* ==========================================================================
+   My Plan View (Secondary Tab)
+   ========================================================================== */
+
+.plan-list {
+  height: 100%;
+  overflow-y: auto;
+  padding: 12px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.plan-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.plan-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.plan-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-artist {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.plan-meta {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.plan-remove {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.plan-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px;
+  color: var(--text-secondary);
+}
+
+.plan-empty strong {
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+/* ==========================================================================
+   Toast Notification
+   ========================================================================== */
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%) translateY(14px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(22, 23, 27, 0.92);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  box-shadow: 0 10px 24px rgba(18, 22, 33, 0.18);
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   Bottom Navigation & Home Indicator
+   ========================================================================== */
+
+.bottom-nav {
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 10px 18px 18px;
+  background: linear-gradient(180deg, rgba(246, 247, 249, 0.88) 0%, var(--bg-page) 38%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  flex-shrink: 0;
+}
+
+.nav-item {
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #8D929D;
+  cursor: pointer;
+  font-family: inherit;
+  transition: color 0.2s ease, transform 0.18s ease;
+}
+
+.nav-item:active {
+  transform: scale(0.94);
+}
+
+.nav-item.active {
+  color: var(--text-primary);
+}
+
+.nav-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.nav-item.active .nav-label {
+  font-weight: 600;
+}
+
+.nav-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-orange);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-badge[hidden] {
+  display: none;
+}
+
+.home-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  transform: translateX(-50%);
+  width: 132px;
+  height: 4.5px;
+  border-radius: 999px;
+  background: #1C1D21;
+  opacity: 0.85;
+  z-index: 30;
+  pointer-events: none;
+}
